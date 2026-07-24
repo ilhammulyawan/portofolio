@@ -2,11 +2,26 @@
    MULYAWAN WEB - JavaScript
    =================================================== */
 
+// ---- Config ----
+const WA_NUMBER = '6281234567890';
+
+// ---- Helpers ----
+function throttle(fn, delay) {
+  let last = 0;
+  return function (...args) {
+    const now = Date.now();
+    if (now - last >= delay) {
+      last = now;
+      fn.apply(this, args);
+    }
+  };
+}
+
 // ---- Navbar scroll effect ----
 const navbar = document.getElementById('navbar');
 const backToTop = document.getElementById('backToTop');
 
-window.addEventListener('scroll', () => {
+window.addEventListener('scroll', throttle(() => {
   if (window.scrollY > 50) {
     navbar.classList.add('scrolled');
   } else {
@@ -18,7 +33,7 @@ window.addEventListener('scroll', () => {
   } else {
     backToTop.classList.remove('visible');
   }
-});
+}, 100), { passive: true });
 
 // ---- Hamburger menu ----
 const hamburger = document.getElementById('hamburger');
@@ -166,7 +181,7 @@ contactForm.addEventListener('submit', function (e) {
     `\n📝 Kebutuhan:\n${message}\n\n` +
     `Mohon informasinya. Terima kasih! 🙏`;
 
-  const waUrl = `https://wa.me/6281234567890?text=${encodeURIComponent(waMessage)}`;
+  const waUrl = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(waMessage)}`;
   window.open(waUrl, '_blank', 'noopener,noreferrer');
 });
 
@@ -193,39 +208,11 @@ document.querySelectorAll('[data-aos]').forEach(el => {
   observer.observe(el);
 });
 
-// ---- Counter animation for hero stats ----
-function animateCounter(el, target, duration = 2000) {
-  const start = 0;
-  const increment = target / (duration / 16);
-  let current = start;
-  const timer = setInterval(() => {
-    current += increment;
-    if (current >= target) {
-      current = target;
-      clearInterval(timer);
-    }
-    el.textContent = Math.floor(current) + (el.dataset.suffix || '');
-  }, 16);
-}
-
-// Trigger counter when hero stats are visible
-const statsObserver = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      // Stats are already showing text values, no need to animate from raw numbers
-      statsObserver.unobserve(entry.target);
-    }
-  });
-}, { threshold: 0.5 });
-
-const heroStats = document.querySelector('.hero-stats');
-if (heroStats) statsObserver.observe(heroStats);
-
 // ---- Active nav link on scroll ----
 const sections = document.querySelectorAll('section[id]');
 const navLinksAll = document.querySelectorAll('.nav-links a:not(.btn)');
 
-window.addEventListener('scroll', () => {
+window.addEventListener('scroll', throttle(() => {
   let current = '';
   sections.forEach(section => {
     const sectionTop = section.offsetTop - navbar.offsetHeight - 100;
@@ -240,4 +227,4 @@ window.addEventListener('scroll', () => {
       link.style.color = 'var(--primary)';
     }
   });
-}, { passive: true });
+}, 100), { passive: true });
